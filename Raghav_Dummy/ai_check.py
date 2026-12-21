@@ -14,7 +14,7 @@ from pipeline.cuts import make_cuts
 from pipeline.load import load
 from pipeline.normalize import normalize
 from pipeline.rules import load_rules
-from pipeline.slides import choose
+from pipeline.slides import choose_points
 
 
 def main():
@@ -30,10 +30,13 @@ def main():
             client = agents.Client()
             agents.read_comments(client, records, [*rules["themes"], rules["default_theme"]])
             print(f"  Reader: {sum(a == r['sentiment'] for a, r in zip(expected, records))} of {len(records)} sentiments as expected")
-            draft = agents.write_narrative(client, records, make_cuts(records), choose(records)["points"])
+            draft = agents.write_narrative(client, records, make_cuts(records), choose_points(records))
             print("  Writer and checker: approved")
             for line in draft["summary"]:
                 print("   -", line)
+            source = {r["id"]: r["comment"] for r in records}
+            for p in draft["points"]:
+                print(f"   - {p['text']}\n       \"{source[p['quote_id']]}\"")
         except agents.AIError as exc:
             failed = True
             print("  FAILED:", exc)

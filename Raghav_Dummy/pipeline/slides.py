@@ -24,8 +24,12 @@ def _points(records, wanted, kind):
     return points
 
 
-def choose(records):
-    points = _points(records, ("positive",), "strength") + _points(records, ("negative", "mixed"), "opportunity")
+def choose_points(records):
+    return _points(records, ("positive",), "strength") + _points(records, ("negative", "mixed"), "opportunity")
+
+
+def choose_quotes(records, points):
+    """One quote per sentiment and direction, avoiding quotes already used by the points."""
     used = {p["id"] for p in points}
     quotes = []
     for direction in DIRECTIONS:
@@ -36,4 +40,4 @@ def choose(records):
             picked += [r for r in pool if r["sentiment"] == sentiment][:1]
         quotes += [{"id": r["id"], "direction": direction, "campaign": r["campaign"],
                     "sentiment": r["sentiment"], "quote": excerpt(r["comment"])} for r in picked]
-    return {"points": points, "quotes": quotes}
+    return quotes

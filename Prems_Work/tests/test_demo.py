@@ -187,7 +187,7 @@ def test_callback_needs_token_and_repeats_are_ignored(serve, tmp_path):
 @pytest.fixture
 def fake_ai():
     """Local stand-in for the AI service. `behave` changes how it answers."""
-    state = {"behave": "good", "roles": [], "models": [], "auth": set()}
+    state = {"behave": "good", "roles": [], "models": [], "problems": [], "auth": set()}
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -220,7 +220,18 @@ def fake_ai():
                 first = "problems" not in data
                 number = "Around 987 people were unhappy." if first or state["behave"] == "invents" else "Feedback is split."
                 answer = {"summary": [number, "Clear briefs help both teams."],
-                          "points": [{"kind": g["kind"], "theme": g["theme"], "text": f"AI text for {g['kind']}"} for g in data["groups"]]}
+                          "points": [{"kind": g["kind"], "theme": g["theme"], "text": f"AI text for {g['kind']}",
+                                      "side": g["comments"][-1]["about"], "quote_id": g["comments"][-1]["id"]} for g in data["groups"]]}
+                wrong = {"other side": {"side": "client"}, "unknown quote": {"quote_id": "X-9999"}}.get(state["behave"], {})
+                if first:
+                    answer["points"][0].update(wrong)
+                    if state["behave"] == "counts people":
+                        answer["summary"][0] = "In all 48 people replied."
+                if state["behave"] == "counts people":
+                    for p in answer["points"]:
+                        p["text"] = f"The {p['side']} should share plans early."
+                state["problems"] += data.get("problems", [])
+                state["quote_ids"] = [p["quote_id"] for p in answer["points"]]
             else:
                 answer = {"problems": []}
             text = json.dumps(answer)
@@ -263,6 +274,26 @@ def test_busy_model_switches_to_backup(serve, fake_ai):
     summary, text = run_ai(serve, {**fake_ai["env"], "AI_MODEL": "busy-model, backup-model"})
     assert summary["method"]["mode"] == "ai" and summary["method"]["model"] == "backup-model"
     assert fake_ai["models"].count("busy-model") == 1 and "AI-assisted (backup-model)" in text
+
+
+@pytest.mark.parametrize("behave, problem", [("other side", "about the agency but side is client"), ("unknown quote", "id of a comment")])
+def test_quotes_must_match_their_point(serve, fake_ai, behave, problem):
+    fake_ai["behave"] = behave
+    summary, text = run_ai(serve, fake_ai["env"])
+    assert summary["method"]["note"] is None
+    assert any(problem in p for p in fake_ai["problems"])
+    assert "Agency: AI text for opportunity" in text
+    for quote_id in fake_ai["quote_ids"]:  # last comment of each group, so not the default choice
+        name = "Agency" if quote_id.startswith("A") else "Client"
+        comment = load_workbook(DATA / f"{name}_Comments.xlsx").active.cell(int(quote_id[2:]), 2).value
+        assert f"{quote_id} | " in text and f"\u201c{comment}\u201d" in text
+
+
+def test_wording_is_cleaned(serve, fake_ai):
+    fake_ai["behave"] = "counts people"
+    _, text = run_ai(serve, fake_ai["env"])
+    assert any("not people" in p for p in fake_ai["problems"]) and "48 people" not in text
+    assert "Agency: Share plans early." in text
 
 
 def test_cut_off_answer_is_asked_again(serve, fake_ai):

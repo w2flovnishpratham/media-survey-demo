@@ -11,7 +11,7 @@ from pipeline.load import load
 from pipeline.normalize import normalize
 from pipeline.quote_audit import audit
 from pipeline.rules import load_rules
-from pipeline.slides import choose
+from pipeline.slides import choose_points, choose_quotes
 from pipeline.themes import tag_themes
 from pipeline.workbook import write_commentary, write_ledger
 
@@ -47,13 +47,15 @@ def main():
     if not client:
         tag_themes(records, rules)
     stage("cuts"); cuts = make_cuts(records)
-    stage("slides"); content = {**choose(records), "narrative": []}
+    stage("slides"); content = {"points": choose_points(records), "narrative": []}
     if client:
         try:
             draft = agents.write_narrative(client, records, cuts, content["points"])
             content["narrative"] = [{"kind": "summary", "theme": "", "text": t} for t in draft["summary"]] + draft["points"]
+            agents.use_chosen_quotes(content["points"], draft["points"], records)
         except agents.AIError as exc:
             notes.append(f"AI labelled the comments, but its summary was left out: {exc}.")
+    content["quotes"] = choose_quotes(records, content["points"])
     method = {"mode": "ai" if client else "rules", "model": client.model if client else None, "note": " ".join(notes) or None,
               "tokens_in": client.tokens_in if client else 0, "tokens_out": client.tokens_out if client else 0}
     footer = "Synthetic demo data | " + (f"AI-assisted ({client.model.replace(':free', '')}), check before use" if client

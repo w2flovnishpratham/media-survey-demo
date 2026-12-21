@@ -28,7 +28,7 @@ Off by default. Turn them on in `.env` (see RUN.md). The code is `Raghav_Dummy/p
 2. **Writer** drafts the summary, what is working, and one recommendation per problem theme.
 3. **Checker** compares the draft with the facts. Problems go back to the writer, for at most three drafts.
 
-Counts and quotes always come from normal code, and text with a number that is not in the facts is rejected. If the AI fails, the report still finishes: the keyword rules label the comments, or the AI text is left out, and the dashboard says why. With AI on, comments are sent to OpenRouter and the company that hosts the model, which may keep them on free models. The original brief says no LLM in the demo and that Team A owns the production LLM, so get approval before using it with real comments.
+The writer also names the comment behind each point. Normal code checks that it is about the same side (agency or client) and copies the quote. Counts and quotes always come from normal code, and text with a number that is not in the facts is rejected. If the AI fails, the report still finishes: the keyword rules label the comments, or the AI text is left out, and the dashboard says why. With AI on, comments are sent to OpenRouter and the company that hosts the model, which may keep them on free models. The original brief says no LLM in the demo and that Team A owns the production LLM, so get approval before using it with real comments.
 
 ## Replacing the dummy engine
 
@@ -43,4 +43,4 @@ Keep the contract described at the top of `engine_bridge.py`. The API and dashbo
 
 ## Test status
 
-All 22 automated tests and a full 2-minute browser run were done on macOS with Python 3.13 and Node 26. **It has not been run on Windows yet.** The AI agents were also tried with real free models on the sample comments: NVIDIA Nemotron 3.5 Super labelled all 48 as expected. GLM 5.3 free was too busy to answer that day. Use the Windows checklist in RUN.md before the demo.
+All 25 automated tests and a full 2-minute browser run were done on macOS with Python 3.13 and Node 26. **It has not been run on Windows yet.** The AI agents were also tried with real free models on the sample comments: NVIDIA Nemotron 3.5 Super labelled all 48 as expected. GLM 5.3 free was too busy to answer that day. Use the Windows checklist in RUN.md before the demo.
