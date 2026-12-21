@@ -1,0 +1,13 @@
+# DEMO rules only: fixed keyword lists, no LLM. Whole words/phrases, case-insensitive.
+period: 2026H1
+sentiment:
+  positive: [clear, clearly, strong, quick, quickly, helpful, great, excellent, proactive, reliable, smooth, effective, impressive, responsive, insightful, on time, well organised, creative, thorough, valuable]
+  negative: [late, delay, delays, delayed, unclear, slow, missed, confusing, inconsistent, over budget, weak, rushed, difficult, last minute, lacking, frustrating, incomplete, errors, too many]
+themes:
+  Communication: [brief, briefs, briefing, communication, update, updates, email, emails, call, calls, respond, responses, questions]
+  Timeliness: [deadline, deadlines, on time, late, delay, delays, delayed, timeline, timelines, approval, approvals, last minute, schedule]
+  Creative quality: [creative, design, designs, concept, concepts, artwork, copy, video, visuals]
+  Reporting and insight: [report, reports, reporting, data, dashboard, insight, insights, insightful, metrics, analysis]
+  Budget and value: [budget, budgets, cost, costs, spend, invoice, invoices, value]
+  Collaboration: [team, workshop, workshops, partnership, planning, meeting, meetings, together]
+default_theme: General
