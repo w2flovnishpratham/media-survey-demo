@@ -74,7 +74,7 @@ Never share `.env` or paste the key in a chat. It is not in the zip, so set it a
 
 ## Move it to another computer
 
-Copy `Media_Survey_Demo.zip`, unzip it and run setup there. If you copy the folder instead, leave out `.env`, `.venv`, `node_modules` and `.next`: setup creates them again. Past reports are in `Prems_Work/runs`; copy that folder only if you want the history.
+Download the latest zip from the repository's Releases page (the link is in the README), unzip it and run setup there. If you copy the folder instead, leave out `.env`, `.venv`, `node_modules` and `.next`: setup creates them again. Past reports are in `Prems_Work/runs`; copy that folder only if you want the history.
 
 ## If something fails
 

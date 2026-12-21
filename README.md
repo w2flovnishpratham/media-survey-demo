@@ -1,17 +1,70 @@
 # Media Survey Demo
 
-Upload two Excel files of comments, click Generate, and download a PowerPoint report. By default everything runs on one computer: no LLM, no cloud, no login. Optional AI agents can be switched on. All sample data is invented.
+Upload two Excel files of comments, click Generate, and download a PowerPoint report. It runs on your own computer. AI is off by default. All sample data is invented.
 
-To install and run it, see [RUN.md](RUN.md).
+## Run it on Windows (no Git needed)
+
+### 1. Install two programs
+
+- **Python 3.12 or newer** from https://www.python.org/downloads/. In the installer, tick **Add python.exe to PATH**.
+- **Node.js 22 LTS** from https://nodejs.org/.
+
+### 2. Download and unzip
+
+1. Download **[Media_Survey_Demo.zip](https://github.com/w2flovnishpratham/media-survey-demo/releases/latest/download/Media_Survey_Demo.zip)**.
+2. Right-click the zip and choose **Extract All**.
+3. Open the extracted `Media_Survey_Demo` folder. Click the address bar at the top, type `cmd` and press Enter. A Command Prompt opens in that folder.
+
+### 3. Set up (first time only)
+
+```
+python launcher.py setup
+```
+
+This takes a few minutes and needs internet once. It ends with "Setup finished".
+
+### 4. Start the app
+
+```
+set ENGINE_DIRECT=1
+python launcher.py run
+```
+
+The browser opens http://localhost:3000. If that port is busy, the window shows the address to use. `set ENGINE_DIRECT=1` keeps it working on computers that block `.bat` files. If `.bat` files are allowed, you can double-click `setup.bat` and then `run.bat` instead.
+
+### 5. Make a report
+
+1. Under **Agency comments**, choose `Raghav_Dummy\fixtures\data\Agency_Comments.xlsx`.
+2. Under **Client comments**, choose `Raghav_Dummy\fixtures\data\Client_Comments.xlsx`.
+3. Click **Generate report**. It takes about 2 minutes.
+4. Click **Download PPT**.
+
+To stop the app, press **Ctrl+C** in the Command Prompt window. To start it again later, repeat step 4.
+
+## Turn on AI (optional)
+
+1. Create a free key at https://openrouter.ai/keys.
+2. Stop the app with Ctrl+C.
+3. In the project folder, run `notepad .env`. Setup created this file.
+4. Paste your key straight after `AI_KEY=`, with no spaces or quotes.
+5. Change `AI_ENABLED=0` to `AI_ENABLED=1` and save.
+6. Check that the key works: `python launcher.py ai-check`
+7. Start the app again (step 4). The dashboard shows "Labelled by AI" on finished reports.
+
+The default models are free: GLM 5.3, and NVIDIA Nemotron 3.5 Super when GLM is busy. Free models allow 50 calls a day; one report uses about 5. With AI on, a report takes about 3 to 5 minutes.
+
+**Keep your key private.** Never put it in a chat, an email or this repository. `.env` is never uploaded, so each computer needs its own copy. With AI on, comments are sent to OpenRouter and the company hosting the model, which may keep them on free models. Use sample data only, unless your company approves.
+
+## Mac or Linux
+
+The same steps, with `python3` instead of `python`, or run `./setup.sh` and then `./run.sh`. More options are in [RUN.md](RUN.md).
 
 ## Folders
 
 | Folder | Owner | What it holds |
 |---|---|---|
-| `Raghav_Dummy/` | Team A (Ayush, Raghav, Arjit) | Demo engine, keyword rules, Excel fixtures, PPT generation |
-| `Prems_Work/` | Team B (Prem, Nikita) | Dashboard, API, `_bridge.py` integration files, tests |
-
-`launcher.py` does setup, run and test on every system. The `.bat` and `.sh` files only call it.
+| `Raghav_Dummy/` | Team A (engine) | Demo engine, keyword rules, Excel fixtures, PPT generation |
+| `Prems_Work/` | Team B (wrapper and QA) | Dashboard, API, `_bridge.py` integration files, tests |
 
 ## How a run works
 
